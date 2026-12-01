@@ -1,6 +1,6 @@
 [English](README.en.md)
 
-# ApexSenseBridge — 八爪鱼3 社区增强版
+# ApexSenseBridgeFor3 — 飞智八爪鱼3 社区增强版
 
 在 Windows 上为**飞智八爪鱼3（k1）**提供原生 PS5 DualSense 输入与反馈，
 基于 [ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge) 构建。

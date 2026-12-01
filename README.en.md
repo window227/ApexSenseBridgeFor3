@@ -1,6 +1,6 @@
 [中文说明](README.md)
 
-# ApexSenseBridge — APEX 3 Community Fork
+# ApexSenseBridgeFor3 — APEX 3 Community Fork
 
 Native PlayStation 5 DualSense input and feedback on Windows for the
 **Flydigi APEX 3 (k1)** controller, built on top of
