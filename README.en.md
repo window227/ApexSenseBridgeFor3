@@ -2,6 +2,8 @@
 
 # ApexSenseBridgeFor3 — APEX 3 Community Fork
 
+![Flydigi APEX 3 connected over the 2.4 GHz dongle, with the tray app showing "bridge ready"](assets/apex3-bridge-demo.jpg)
+
 ## 1. About
 
 ApexSenseBridgeFor3 brings native PlayStation 5 DualSense input and feedback

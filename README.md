@@ -2,6 +2,8 @@
 
 # ApexSenseBridgeFor3 — 飞智八爪鱼3 社区增强版
 
+![飞智八爪鱼3 通过 2.4G 接收器接入，托盘程序显示「桥接已就绪」](assets/apex3-bridge-demo.jpg)
+
 ## 一、软件简介
 
 ApexSenseBridgeFor3 在 Windows 上为**飞智八爪鱼3（k1）**提供原生 PS5 DualSense
