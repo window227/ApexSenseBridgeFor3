@@ -31,8 +31,10 @@ ApexSenseBridgeFor3 在 Windows 上为**飞智八爪鱼3（k1）**提供原生 P
 
 ## 二、安装说明
 
-1. **安装上游发行版**（驱动、ViGEmBus、VIIPER、HidHide、托盘程序）：
-   <https://github.com/ReynArts/ApexSenseBridge/releases>
+> **兼容性**：本引擎必须配合上游 **v1.1.0** 使用，请勿用于其他上游版本。
+
+1. **安装上游 v1.1.0 发行版**（驱动、ViGEmBus、VIIPER、HidHide、托盘程序）：
+   <https://github.com/ReynArts/ApexSenseBridge/releases/tag/v1.1.0>
 2. **替换引擎**：从本仓库 [Release](https://github.com/window227/ApexSenseBridgeFor3/releases)
    下载 `ApexSenseBridge.exe`（自包含，无需额外 DLL），复制到上游安装目录
    覆盖同名文件。

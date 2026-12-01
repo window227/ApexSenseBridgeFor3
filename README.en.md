@@ -41,8 +41,12 @@ triggers and full bridge startup):
 
 ## 2. Installation
 
-1. **Install the upstream release** (drivers, ViGEmBus, VIIPER, HidHide,
-   tray app): <https://github.com/ReynArts/ApexSenseBridge/releases>
+> **Compatibility**: this engine requires upstream **v1.1.0**. Do not use it
+> with any other upstream version.
+
+1. **Install the upstream v1.1.0 release** (drivers, ViGEmBus, VIIPER,
+   HidHide, tray app):
+   <https://github.com/ReynArts/ApexSenseBridge/releases/tag/v1.1.0>
 2. **Replace the engine**: download `ApexSenseBridge.exe` from this
    repository's [Releases](https://github.com/window227/ApexSenseBridgeFor3/releases)
    (self-contained, no extra DLLs) and copy it over the file of the same
