@@ -372,9 +372,13 @@ int commandIdentify(int argc, char** argv) {
         asb::flydigi::classifyApex4TriggerInterface(device->info());
     if (apex4Capability ==
         asb::flydigi::Apex4TriggerInterfaceCapability::Degraded32Byte) {
-        std::cout << "partial (degraded 32-byte Apex 4 interface; LT may work, RT unavailable)\n"
-                  << "Action: reconnect the controller/receiver until this command reports "
-                     "the full 64-byte Apex 4 interface.\n";
+        if (identity->isApex3()) {
+            std::cout << "yes (32-byte Apex 3 vendor interface; both triggers verified)\n";
+        } else {
+            std::cout << "partial (degraded 32-byte Apex 4 interface; LT may work, RT unavailable)\n"
+                      << "Action: reconnect the controller/receiver until this command reports "
+                         "the full 64-byte Apex 4 interface.\n";
+        }
     } else if (apex4Capability ==
                asb::flydigi::Apex4TriggerInterfaceCapability::Full64Byte) {
         std::cout << "yes (full 64-byte Apex 4 interface)\n";

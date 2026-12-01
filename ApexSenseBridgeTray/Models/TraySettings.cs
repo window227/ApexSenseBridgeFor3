@@ -94,12 +94,16 @@ namespace ApexSenseBridgeTray.Models
 
         public static bool IsCalibrationModel(string model)
         {
-            return model == "apex4" || model == "apex5" || model == "apex6";
+            return model == "apex3" || model == "apex4" || model == "apex5" || model == "apex6";
         }
 
         public ControllerCalibration GetControllerCalibration(string model)
         {
             if (!IsCalibrationModel(model)) return null;
+            // Apex 3 speaks the same classic V1 protocol as Apex 4 and the
+            // engine verifies it as "apex4" for calibration purposes, so both
+            // share one profile instead of creating a second, unused entry.
+            if (model == "apex3") model = "apex4";
             lock (this)
             {
                 if (ControllerCalibrations == null)

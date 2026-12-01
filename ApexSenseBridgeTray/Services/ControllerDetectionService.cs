@@ -398,7 +398,7 @@ namespace ApexSenseBridgeTray.Services
 
         internal static bool IsApexModel(string model)
         {
-            return model == "apex4" || model == "apex5" || model == "apex6";
+            return model == "apex3" || model == "apex4" || model == "apex5" || model == "apex6";
         }
 
         private static bool IsVerifiedModel(string model)
@@ -413,7 +413,7 @@ namespace ApexSenseBridgeTray.Services
 
         internal static string ModelName(string model)
         {
-            return model == "apex4" ? "Apex 4" : model == "apex5" ? "Apex 5" : model == "apex6" ? "Apex 6 Pro" : null;
+            return model == "apex3" ? "Apex 3" : model == "apex4" ? "Apex 4" : model == "apex5" ? "Apex 5" : model == "apex6" ? "Apex 6 Pro" : null;
         }
 
         // One missed list/identify reply must not flap a verified controller.
@@ -502,13 +502,15 @@ namespace ApexSenseBridgeTray.Services
 
         internal static bool LocksOnboardProfile(string status)
         {
-            return string.Equals(status, "apex4", StringComparison.OrdinalIgnoreCase) ||
+            return string.Equals(status, "apex3", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(status, "apex4", StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(status, "unsupported", StringComparison.OrdinalIgnoreCase);
         }
 
         internal static string ParseVerifiedModel(string output)
         {
             output = output ?? string.Empty;
+            if (Regex.IsMatch(output, @"Verified:\s+Apex 3\b", RegexOptions.IgnoreCase)) return "apex3";
             if (Regex.IsMatch(output, @"Verified:\s+Apex 4\b", RegexOptions.IgnoreCase)) return "apex4";
             if (Regex.IsMatch(output, @"Verified:\s+Apex 5\b", RegexOptions.IgnoreCase)) return "apex5";
             if (Regex.IsMatch(output, @"Verified:\s+Apex 6 Pro\b", RegexOptions.IgnoreCase)) return "apex6";

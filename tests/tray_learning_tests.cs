@@ -1307,6 +1307,8 @@ internal static class TrayLearningTests
             "Migration lost existing common preferences.");
         Assert(a4.HapticThresholdPercent == 24 && a5.HapticThresholdPercent == 24 && a6.HapticThresholdPercent == 0,
             "Threshold migration crossed the APEX 6 hardware boundary.");
+        Assert(ReferenceEquals(settings.GetControllerCalibration("apex3"), a4),
+            "Apex 3 must share the Apex 4 calibration profile because the engine verifies it on the V1 path.");
         Assert(!a4.SyncLightbar && a5.SyncLightbar && !a6.SyncLightbar,
             "RGB leaked to an unsupported controller.");
         Assert(a4.GyroStrengthPercent == 175 && a4.GyroYawStrengthPercent == 225 &&
@@ -1402,7 +1404,8 @@ internal static class TrayLearningTests
         settings.SetGameTuning("alpha", "Alpha", null);
         Assert(settings.GetGameTuning("alpha") == null && settings.GetGameTuning("Alpha") == null &&
             settings.GameTunings.Count == 0, "Clearing the per-game tuning left an override behind.");
-        Assert(ControllerDetectionService.ParseVerifiedModel("Verified: Apex 4 (k4)") == "apex4" &&
+        Assert(ControllerDetectionService.ParseVerifiedModel("Verified: Apex 3 (k1, DeviceType 24)") == "apex3" &&
+            ControllerDetectionService.ParseVerifiedModel("Verified: Apex 4 (k4)") == "apex4" &&
             ControllerDetectionService.ParseVerifiedModel("Verified: Apex 5 (k5)") == "apex5" &&
             ControllerDetectionService.ParseVerifiedModel("Verified: Apex 6 Pro (k6)") == "apex6",
             "Verified controller identities did not map to their profiles.");

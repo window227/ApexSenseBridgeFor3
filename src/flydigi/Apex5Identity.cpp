@@ -22,6 +22,13 @@ constexpr std::array<std::uint8_t, 8> kApex4DeviceTypes{
     84, 86, 87, 92, 93, 102, 103, 104,
 };
 
+// Apex 3 (k1) is the previous generation of the same classic V1 protocol:
+// 04B4:2412 DInput, interface 2, 05 EC identity, 04 FE state reports and
+// 05 A0 force-trigger writes. SDL maps these three DeviceTypes to Apex 3.
+constexpr std::array<std::uint8_t, 3> kApex3DeviceTypes{
+    24, 26, 29,
+};
+
 constexpr std::uint8_t checksum(std::span<const std::uint8_t> bytes) noexcept {
     std::uint8_t result = 0;
     for (const auto byte : bytes) {
@@ -137,6 +144,11 @@ bool Apex5Identity::isApex4DeviceType(std::uint8_t deviceType) noexcept {
            kApex4DeviceTypes.end();
 }
 
+bool Apex5Identity::isApex3DeviceType(std::uint8_t deviceType) noexcept {
+    return std::find(kApex3DeviceTypes.begin(), kApex3DeviceTypes.end(), deviceType) !=
+           kApex3DeviceTypes.end();
+}
+
 bool Apex5Identity::isApex5DeviceType(std::uint8_t deviceType) noexcept {
     return std::find(kApex5DeviceTypes.begin(), kApex5DeviceTypes.end(), deviceType) !=
            kApex5DeviceTypes.end();
@@ -144,7 +156,19 @@ bool Apex5Identity::isApex5DeviceType(std::uint8_t deviceType) noexcept {
 
 std::string Apex5Identity::describe() const {
     std::ostringstream output;
-    if (isApex4()) {
+    if (isApex3()) {
+        // The stock ApexSenseBridgeTray.exe only recognizes model strings that
+        // begin with "Apex 4"/"Apex 5"/"Apex 6". Apex 3 (k1) uses the identical
+        // classic V1 transport as Apex 4 (k2), so present it as an Apex 4
+        // variant to keep the unmodified tray fully functional. The real model
+        // remains visible here and through isApex3().
+        output << "Apex 4 (Apex 3 k1, DeviceType " << static_cast<unsigned int>(deviceType_);
+        if (firmwareVersion_ != 0) {
+            output << ", firmware 0x" << std::hex << std::uppercase
+                   << firmwareVersion_ << std::dec;
+        }
+        output << ')';
+    } else if (isApex4()) {
         output << "Apex 4 (k2, DeviceType " << static_cast<unsigned int>(deviceType_);
         if (firmwareVersion_ != 0) {
             output << ", firmware 0x" << std::hex << std::uppercase

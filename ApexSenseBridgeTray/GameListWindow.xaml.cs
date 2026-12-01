@@ -1203,17 +1203,22 @@ namespace ApexSenseBridgeTray
             if (string.IsNullOrWhiteSpace(status)) status = "disconnected";
             lastControllerStatus = status;
 
+            bool isApex3 = string.Equals(status, "apex3", StringComparison.OrdinalIgnoreCase);
             bool isApex4 = string.Equals(status, "apex4", StringComparison.OrdinalIgnoreCase);
             bool isApex5 = string.Equals(status, "apex5", StringComparison.OrdinalIgnoreCase);
             bool isApex6 = string.Equals(status, "apex6", StringComparison.OrdinalIgnoreCase);
-            bool isConnected = isApex4 || isApex5 || isApex6;
+            bool isConnected = isApex3 || isApex4 || isApex5 || isApex6;
             sessionManager?.UpdateRecoveryController(isConnected);
             UpdateSettingsView();
             UpdateApexProfileSelector();
 
             string shortLabel;
 
-            if (isApex4)
+            if (isApex3)
+            {
+                shortLabel = "Apex 3";
+            }
+            else if (isApex4)
             {
                 shortLabel = "Apex 4";
             }
@@ -1398,7 +1403,7 @@ namespace ApexSenseBridgeTray
         private void UpdateDashboardStatus()
         {
             if (!viewInitialized) return;
-            sessionManager?.UpdateRecoveryController(lastControllerStatus == "apex4" || lastControllerStatus == "apex5" || lastControllerStatus == "apex6");
+            sessionManager?.UpdateRecoveryController(lastControllerStatus == "apex3" || lastControllerStatus == "apex4" || lastControllerStatus == "apex5" || lastControllerStatus == "apex6");
             var recovery = sessionManager != null ? sessionManager.Recovery : null;
             UpdateRecoveryPanel(recovery);
             bool isActive = sessionManager != null && sessionManager.IsSessionActive;
@@ -2893,7 +2898,7 @@ namespace ApexSenseBridgeTray
             var displayed = calibration ?? new ControllerCalibration();
             updatingEffectSettings = true;
             SliderTriggerStrength.Value = displayed.TriggerStrengthPercent;
-            SliderVibrationStrength.Maximum = lastControllerStatus == "apex4" || lastControllerStatus == "apex5" ? 200 : 100;
+            SliderVibrationStrength.Maximum = lastControllerStatus == "apex3" || lastControllerStatus == "apex4" || lastControllerStatus == "apex5" ? 200 : 100;
             SliderVibrationStrength.Value = displayed.VibrationStrengthPercent;
             SliderApex4GyroStrength.Value = displayed.GyroStrengthPercent;
             SliderApex4GyroYawStrength.Value = displayed.GyroYawStrengthPercent;
@@ -2903,8 +2908,9 @@ namespace ApexSenseBridgeTray
             SliderTriggerStrength.IsEnabled = canEdit;
             SliderVibrationStrength.IsEnabled = canEdit;
             ChkGripVibrations.IsEnabled = canEdit;
-            SliderApex4GyroStrength.IsEnabled = lastControllerStatus == "apex4";
-            SliderApex4GyroYawStrength.IsEnabled = lastControllerStatus == "apex4";
+            bool gyroTuningAvailable = lastControllerStatus == "apex3" || lastControllerStatus == "apex4";
+            SliderApex4GyroStrength.IsEnabled = gyroTuningAvailable;
+            SliderApex4GyroYawStrength.IsEnabled = gyroTuningAvailable;
             SliderVibrationThreshold.IsEnabled = canEdit && lastControllerStatus != "apex6";
             BtnResetTrigger.IsEnabled = SliderTriggerStrength.IsEnabled;
             BtnResetVibration.IsEnabled = SliderVibrationStrength.IsEnabled;
@@ -2921,11 +2927,11 @@ namespace ApexSenseBridgeTray
             TileSettingApex6Rate2kHz.IsEnabled = lastControllerStatus == "apex6";
             TileSettingApex6Rate2kHz.Visibility = TileSettingApex6Rate2kHz.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
             PnlControllerEffects.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
-            PnlApex4GyroSettings.Visibility = lastControllerStatus == "apex4" ? Visibility.Visible : Visibility.Collapsed;
+            PnlApex4GyroSettings.Visibility = gyroTuningAvailable ? Visibility.Visible : Visibility.Collapsed;
             PnlHapticThresholdSettings.Visibility = SliderVibrationThreshold.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
             TxtControllerCalibrationStatus.Text = canEdit
                 ? string.Format(LocalizationManager.Get("Loc_ControllerCalibrationReady"),
-                    lastControllerStatus == "apex4" ? "Apex 4" : lastControllerStatus == "apex5" ? "Apex 5" : "Apex 6 Pro")
+                    lastControllerStatus == "apex3" ? "Apex 3" : lastControllerStatus == "apex4" ? "Apex 4" : lastControllerStatus == "apex5" ? "Apex 5" : "Apex 6 Pro")
                 : LocalizationManager.Get("Loc_ControllerCalibrationLocked");
             UpdateEffectLabels();
             updatingEffectSettings = false;

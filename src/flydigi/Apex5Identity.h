@@ -27,6 +27,7 @@ public:
     [[nodiscard]] static std::optional<Apex5Identity> parseApex6Reply(
         std::span<const std::uint8_t> report);
     [[nodiscard]] static bool isApex4DeviceType(std::uint8_t deviceType) noexcept;
+    [[nodiscard]] static bool isApex3DeviceType(std::uint8_t deviceType) noexcept;
     [[nodiscard]] static bool isApex5DeviceType(std::uint8_t deviceType) noexcept;
 
     [[nodiscard]] ApexProtocol protocol() const noexcept { return protocol_; }
@@ -38,8 +39,15 @@ public:
             : connectionType_ == 1;
     }
     [[nodiscard]] std::string_view connectionName() const noexcept;
+    // Apex 3 (k1) shares the classic V1 wire protocol with Apex 4 (k2), so it
+    // intentionally takes the same read/write path. isApex3() only changes the
+    // model name reported by describe().
     [[nodiscard]] bool isApex4() const noexcept {
-        return protocol_ == ApexProtocol::LegacyV1 && isApex4DeviceType(deviceType_);
+        return protocol_ == ApexProtocol::LegacyV1 &&
+               (isApex4DeviceType(deviceType_) || isApex3DeviceType(deviceType_));
+    }
+    [[nodiscard]] bool isApex3() const noexcept {
+        return protocol_ == ApexProtocol::LegacyV1 && isApex3DeviceType(deviceType_);
     }
     [[nodiscard]] bool isApex5() const noexcept {
         return protocol_ == ApexProtocol::CurrentV2 && isApex5DeviceType(deviceType_);

@@ -1,10 +1,18 @@
+> [!IMPORTANT]
+> **Community fork of [ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge).**
+> Upstream baseline: commit `e9cf1c0` (v1.1.0). All credit for the engine, the tray
+> app and the original Flydigi protocol work goes to **ReynArts** and the upstream
+> contributors. This fork only adds Flydigi APEX 3 (k1, DeviceType 24) support and a
+> narrow-interface padding fix — see [Changes in this fork](#changes-in-this-fork).
+> This repository is not maintained by the upstream author.
+
 # ApexSenseBridge 1.1.0
 
 **Your Flydigi APEX. Native DualSense features. On Windows.**
 
 ApexSenseBridge brings native PlayStation 5 DualSense input and feedback to
-Flydigi **APEX 4, APEX 5 and APEX 6 Pro** controllers through a virtual DualSense.
-APEX 4/5 translate adaptive triggers into FORCEADAPT resistance and audio haptics
+Flydigi **APEX 3, APEX 4, APEX 5 and APEX 6 Pro** controllers through a virtual
+DualSense. APEX 3/4/5 translate adaptive triggers into FORCEADAPT resistance and audio haptics
 into grip vibration. APEX 6 Pro uses its four voice-coil actuators for native
 haptic audio and translated trigger feedback.
 
@@ -175,6 +183,7 @@ See the [changelog](CHANGELOG.md) for the development history and the
 |---|---|---|---|
 | **Flydigi APEX 6 Pro** | 2.4 GHz Dongle / Wired USB | ✅ Verified in Hardware (Standard & PBZ `0x98`), including the 1.1.0 additions | Four voice-coil actuators, native DualSense PCM haptics & companding gain, trigger effects translated into vibration by meaning, 12 weapon presets, gyroscope & accelerometer, battery level, onboard profile slots 1–4 |
 | **Flydigi APEX 5** | 2.4 GHz Dongle / Wired USB | ✅ Fully Verified in Hardware & Gameplay | Full FORCEADAPT Trigger Resistance with per-zone & rhythmic emulation, Audio Haptics, 0–200% Grip Rumble Gain, Onboard Profiles 1–4 switching, survives a controller power cycle |
+| **Flydigi APEX 3** | 2.4 GHz Dongle / Wired USB (DInput, `04B4:2412`) | ✅ Fully Verified in Hardware & Gameplay | Same classic V1 vendor protocol as the APEX 4; shares the APEX 4 calibration profile. The 2.4 GHz receiver exposes a narrower vendor channel (`input=32 output=12`) than wired USB (`output=32`); force-trigger reports are zero-padded, so the bridge trims the unused tail and every effect mode fits. Its 0xEC identity reply arrives once per enumeration, which the identity cache handles. Requires DInput mode (re-pair after switching modes on the dongle). |
 | **Flydigi APEX 4** | 2.4 GHz Dongle / Wired USB (DInput) | ✅ Fully Verified in Hardware & Gameplay | Direct 16-bit Native Gyroscope with 25–400% sensitivity & yaw correction, FORCEADAPT Resistance, 0–200% Grip Rumble Gain, 32-byte/64-byte interface auto-detection |
 
 The APEX 6 Pro does not yet ride out a controller power cycle.
@@ -517,7 +526,38 @@ tag/version mismatch, a stale package, a bad checksum or an unsigned payload.
 
 ---
 
+## Changes in this fork
+
+Relative to upstream `e9cf1c0` (v1.1.0), this fork contains two changes:
+
+1. **Flydigi APEX 3 (k1) support** — the APEX 3 shares the classic V1 vendor
+   protocol family with the APEX 4: same `04B4:2412` MI_02 vendor interface
+   (`usage page 0xFFA0`), identity via command `0xEC`, state via report `0x04`.
+   DeviceTypes 24/26/29 are accepted and reuse the APEX 4 input decoding,
+   adaptive-trigger, rumble and calibration paths. Verified on real hardware
+   over wired USB and the 2.4 GHz dongle in DInput mode, including adaptive
+   triggers and full bridge startup.
+   Because the dongle answers the one-shot `0xEC` identity query only right
+   after enumeration, verified identities are cached to
+   `%LOCALAPPDATA%\ApexSenseBridge\apex-identity-cache.txt` (10 minutes,
+   fingerprint-matched) so bridge startup also works after the identity
+   window has closed.
+2. **Zero-padding trim for narrower vendor output reports** — protocol
+   reports whose bytes beyond the interface's output width are all zero
+   (true for every built-in trigger effect) are trimmed to the interface
+   width instead of being rejected. This lets the APEX 3 dongle's 12-byte
+   vendor output interface carry the 15-byte trigger reports (bytes 12..14
+   are constant padding). Reports with real data beyond the width are still
+   rejected with an explicit error.
+
+Note: the unmodified shipped `ApexSenseBridgeTray.exe` only recognises
+Apex 4/5/6, so the engine reports itself as `Apex 4 (Apex 3 k1, ...)`
+to keep the upstream Tray working unchanged.
+
 ## License & Third-Party Notices
 
-- Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+- Distributed under the GPL-3.0-or-later License (see the [LICENSE](LICENSE)
+  file). Note: an earlier upstream README revision stated MIT, but the
+  repository's `LICENSE` file is GPL-3.0-or-later and the linked VIIPER
+  runtime is GPL-3.0, so GPL-3.0-or-later governs the distributed binaries.
 - Uses patched components from VIIPER, usbip-win2, and HidHide. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

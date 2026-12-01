@@ -223,7 +223,8 @@ int commandBridgeTriggers(int argc, char** argv) {
                   << options.apex4GyroYawStrengthPercent << "%\n";
     }
     if (apex4TriggerCapability ==
-        asb::flydigi::Apex4TriggerInterfaceCapability::Degraded32Byte) {
+            asb::flydigi::Apex4TriggerInterfaceCapability::Degraded32Byte &&
+        !(device->identity() && device->identity()->isApex3())) {
         std::cerr
             << "Warning: this Apex 4 is exposing the degraded 32-byte vendor "
                "identity. LT may work while RT is unavailable even when HID "

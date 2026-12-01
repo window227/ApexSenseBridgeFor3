@@ -1,6 +1,7 @@
 #include "flydigi/Apex5Device.h"
 #include "flydigi/Apex6Lighting.h"
 
+#include "flydigi/ApexIdentityCache.h"
 #include "flydigi/Apex4Protocol.h"
 #include "flydigi/Apex5Protocol.h"
 #include "flydigi/Apex6Protocol.h"
@@ -418,7 +419,18 @@ bool Apex5Device::verifyIdentity(std::string& error,
                 return false;
             }
             identity_ = *parsed;
-            if (apex4) gLastUnansweredApex4IdentityRequest.store(0, std::memory_order_release);
+            if (apex4) {
+                gLastUnansweredApex4IdentityRequest.store(0, std::memory_order_release);
+                // Remember a freshly verified reply. A Flydigi V1 receiver only
+                // answers GetInfo (0xEC) in the short enumeration window; once
+                // it streams 0x04 state reports it stops replying. Persisting the
+                // raw reply lets a subsequent bridge process reuse this identity
+                // without re-asking the silent receiver. Cache failures are
+                // non-fatal: identity is already verified.
+                ApexIdentityCache cache(ApexIdentityCache::defaultPath());
+                std::string cacheError;
+                (void)cache.store(transport_->info(), bytes, cacheError);
+            }
             return true;
         }
     }
@@ -427,6 +439,27 @@ bool Apex5Device::verifyIdentity(std::string& error,
     if (apex4) {
         gLastUnansweredApex4IdentityRequest.store(
             lastApex4Request.time_since_epoch().count(), std::memory_order_release);
+
+        // A Flydigi V1 receiver answers GetInfo (0xEC) only in the short window
+        // right after enumeration. Once it streams 0x04 state reports it stops
+        // replying, so a second process (e.g. a bridge started after the tray
+        // detector verified the controller) would otherwise fail. Reuse a
+        // recent, fingerprint-matching reply verified moments ago. The cached
+        // bytes go through the exact same parse and capability checks as a live
+        // reply, so an unverified identity can never slip through.
+        ApexIdentityCache cache(ApexIdentityCache::defaultPath());
+        std::string cacheError;
+        const auto cachedReply = cache.load(transport_->info(), cacheError);
+        if (cachedReply) {
+            const auto cached = Apex5Identity::parseApex4Reply(*cachedReply);
+            if (cached && cached->isApex4() && cached->supportsAdaptiveTriggers()) {
+                identity_ = *cached;
+                identityUnanswered_ = false;
+                gLastUnansweredApex4IdentityRequest.store(0, std::memory_order_release);
+                return true;
+            }
+        }
+
         error = "No valid command 0xEC Apex 4 identity reply arrived after 3 attempts spaced 1.5 s apart;" +
                 apex4Observation.describe() +
                 "; use USB/dongle DInput mode and close Flydigi Space Station before retrying";

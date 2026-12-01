@@ -431,6 +431,7 @@ namespace ApexSenseBridgeTray.Services
 
         private static string SafeControllerStatus(string status)
         {
+            if (string.Equals(status, "apex3", StringComparison.OrdinalIgnoreCase)) return "Flydigi Apex 3";
             if (string.Equals(status, "apex4", StringComparison.OrdinalIgnoreCase)) return "Flydigi Apex 4";
             if (string.Equals(status, "apex5", StringComparison.OrdinalIgnoreCase)) return "Flydigi Apex 5";
             if (string.Equals(status, "apex6", StringComparison.OrdinalIgnoreCase)) return "Flydigi Apex 6 Pro";

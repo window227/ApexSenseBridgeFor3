@@ -18,7 +18,10 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <span>
 #include <string>
@@ -222,6 +225,23 @@ asb::flydigi::Apex5Device makeDevice(FakeTransport*& fake,
 int main() {
     using namespace asb;
     using namespace asb::flydigi;
+
+    // Isolate the identity cache to a test-only file so the suite never reads
+    // or writes the user's real cache, and silent-device failure cases stay
+    // deterministic.
+    const auto testCachePath =
+        std::filesystem::temp_directory_path() / "asb_identity_guard_test_cache.txt";
+#if defined(_WIN32)
+    _putenv_s("ASB_IDENTITY_CACHE_PATH", testCachePath.string().c_str());
+#else
+    setenv("ASB_IDENTITY_CACHE_PATH", testCachePath.string().c_str(), 1);
+#endif
+    const auto clearTestCache = [&testCachePath] {
+        std::error_code ec;
+        std::filesystem::remove(testCachePath, ec);
+    };
+    clearTestCache();
+
     TriggerEffect effect{};
     std::string error;
 
@@ -517,6 +537,23 @@ int main() {
     apex4Reply[10] = 0x12;
     apex4Reply[13] = 1;
     apex4Reply[15] = kApex4CmdGetInfo;
+
+    // Apex 3 (k1) uses the same classic V1 wire protocol as Apex 4, so the
+    // identity is verified through the same path but keeps its own model name.
+    for (const auto deviceType : {24, 26, 29}) {
+        assert(Apex5Identity::isApex3DeviceType(static_cast<std::uint8_t>(deviceType)));
+        auto apex3Reply = apex4Reply;
+        apex3Reply[3] = static_cast<std::uint8_t>(deviceType);
+        const auto parsedApex3 = Apex5Identity::parseApex4Reply(apex3Reply);
+        assert(parsedApex3);
+        assert(parsedApex3->isApex3());
+        assert(parsedApex3->isApex4()); // Same V1 read/write path.
+        assert(parsedApex3->supportsAdaptiveTriggers());
+        assert(parsedApex3->firmwareVersion() == 0x1234);
+        assert(parsedApex3->describe().find("Apex 4 (Apex 3 k1") != std::string::npos);
+    }
+    assert(!Apex5Identity::isApex3DeviceType(84));
+
     const auto parsedApex4 = Apex5Identity::parseApex4Reply(apex4Reply);
     assert(parsedApex4);
     assert(parsedApex4->isApex4());
@@ -726,6 +763,8 @@ int main() {
 
     FakeTransport* silentApex4Transport = nullptr;
     auto silentApex4 = makeDevice(silentApex4Transport, 84, true, true);
+    // Ensure a previously cached identity cannot satisfy this silent device.
+    clearTestCache();
     error.clear();
     assert(!silentApex4.verifyIdentity(error));
     assert(error.find("after 3 attempts spaced 1.5 s apart") != std::string::npos);
@@ -788,6 +827,27 @@ int main() {
     assert(error.find("stop request") != std::string::npos);
     assert(cancelledMidTransport->writes.size() == 1);
     assert(!cancelledMid.identityUnanswered());
+
+    // End-to-end: once a V1 receiver has been verified, a later process whose
+    // device no longer answers 0xEC (the APEX 3 receiver's one-shot behaviour)
+    // must reuse the cached identity instead of failing the bridge startup.
+    // Placed last because a cache hit clears the cross-process request-spacing
+    // marker that the cancellation tests above deliberately rely on.
+    clearTestCache();
+    FakeTransport* cachedSeedTransport = nullptr;
+    auto cachedSeed = makeDevice(cachedSeedTransport, 84, false, true);
+    error.clear();
+    assert(cachedSeed.verifyIdentity(error));
+    assert(std::filesystem::exists(testCachePath));
+
+    FakeTransport* cachedSilentTransport = nullptr;
+    auto cachedSilent = makeDevice(cachedSilentTransport, 84, true, true);
+    error.clear();
+    assert(cachedSilent.verifyIdentity(error));
+    assert(cachedSilent.identity() && cachedSilent.identity()->isApex4());
+    assert(cachedSilent.identity()->firmwareVersion() == 0x1234);
+    assert(!cachedSilent.identityUnanswered());
+    assert(cachedSilentTransport->writes.size() == 3); // still tried the live query first
 
     std::cout << "Identity guard tests passed\n";
     return 0;

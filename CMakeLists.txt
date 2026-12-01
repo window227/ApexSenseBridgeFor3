@@ -43,6 +43,7 @@ add_library(asb_core STATIC
     src/flydigi/Apex4Input.cpp
     src/flydigi/Apex4Protocol.cpp
     src/flydigi/Apex4WritePacing.cpp
+    src/flydigi/ApexIdentityCache.cpp
     src/flydigi/Apex5Identity.cpp
     src/flydigi/Apex5Input.cpp
     src/flydigi/Apex5Protocol.cpp
@@ -80,7 +81,9 @@ else()
     )
 endif()
 
-if(WIN32)
+# The version resource uses MSVC-style macro string concatenation that windres
+# does not accept. Release builds are MSVC; local MinGW builds simply skip it.
+if(WIN32 AND MSVC)
     set(ASB_RC_FILE src/platform/windows/ApexSenseBridge.rc)
 endif()
 
@@ -151,8 +154,15 @@ if(MSVC)
         target_link_options(Apex5IsolationProbe PRIVATE /MANIFEST:NO)
     endif()
 else()
-    target_compile_options(asb_core PRIVATE -Wall -Wextra -Wpedantic)
-    target_compile_options(ApexSenseBridge PRIVATE -Wall -Wextra -Wpedantic)
+    # GCC/Clang builds (e.g. local MinGW): the Windows Core Audio protection
+    # code drives COM interfaces through reinterpret_cast<void**> on WRL
+    # ComPtr addresses. Under strict aliasing the optimizer can invalidate
+    # these punning casts, producing a wild vtable jump (0xC0000005) inside
+    # protectAfterVirtualDualSenseStart(). MSVC does not apply the same rule.
+    # Disable strict aliasing for these toolchains so the default-playback
+    # device protection remains safe and functional.
+    target_compile_options(asb_core PRIVATE -Wall -Wextra -Wpedantic -fno-strict-aliasing)
+    target_compile_options(ApexSenseBridge PRIVATE -Wall -Wextra -Wpedantic -fno-strict-aliasing)
 endif()
 
 include(CTest)
@@ -279,6 +289,22 @@ if(BUILD_TESTING)
         target_compile_options(ApexSenseBridgeIdentityTests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME identity_guard COMMAND ApexSenseBridgeIdentityTests)
+
+    add_executable(ApexSenseBridgeIdentityCacheTests
+        tests/test_identity_cache.cpp
+        src/flydigi/ApexIdentityCache.cpp
+        src/flydigi/Apex5Identity.cpp
+        src/flydigi/Apex5Protocol.cpp
+        src/flydigi/Apex6Protocol.cpp
+        src/dualsense/DualSenseInput.cpp
+    )
+    target_include_directories(ApexSenseBridgeIdentityCacheTests PRIVATE src)
+    if(MSVC)
+        target_compile_options(ApexSenseBridgeIdentityCacheTests PRIVATE /W4 /permissive- /EHsc)
+    else()
+        target_compile_options(ApexSenseBridgeIdentityCacheTests PRIVATE -Wall -Wextra -Wpedantic -fno-strict-aliasing)
+    endif()
+    add_test(NAME identity_cache COMMAND ApexSenseBridgeIdentityCacheTests)
 
     add_executable(ApexSenseBridgeApex6MotionGuardTests tests/test_apex6_motion_guard.cpp)
     target_link_libraries(ApexSenseBridgeApex6MotionGuardTests PRIVATE asb_core)
