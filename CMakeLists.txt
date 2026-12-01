@@ -110,6 +110,13 @@ if(WIN32)
         ASB_VERSION_STRING=\"${PROJECT_VERSION}\"
     )
 endif()
+if(MINGW)
+    # Ship a self-contained executable: statically link the MinGW runtime
+    # (libgcc/libstdc++/mcfgthread) so end users replacing the upstream
+    # engine need no extra DLLs alongside ApexSenseBridge.exe.
+    target_link_options(ApexSenseBridge PRIVATE
+        -static -static-libgcc -static-libstdc++)
+endif()
 
 if(WIN32)
     add_executable(ApexSenseBridgeControl WIN32 src/control/ControlPanel.cpp ${ASB_RC_FILE})
