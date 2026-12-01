@@ -38,27 +38,28 @@ ApexSenseBridgeFor3 在 Windows 上为**飞智八爪鱼3（k1）**提供原生 P
    覆盖同名文件。
 3. **连接手柄**：使用 **D 模式（DInput）**，USB 线或 2.4G 接收器均可。
    接收器若曾以其他模式配对，切换模式后需重新配对。
-4. **验证识别**：
-
-   ```
-   ApexSenseBridge.exe list
-   ApexSenseBridge.exe identify
-   ```
-
-   预期输出：
-
-   ```
-   Verified: Apex 4 (Apex 3 k1, DeviceType 24, firmware 0x...)
-   Connection: wired (raw 1)     # USB
-   Connection: dongle (raw 0)    # 2.4G 接收器
-   ```
-
-   托盘程序界面中手柄会显示为八爪鱼4 的样式（引擎自报
-   `Apex 4 (Apex 3 k1, ...)` 以兼容未改动的原版托盘）。
 
 安装完成，直接用托盘程序的强制桥接进入游戏即可。
 
 ## 三、其它
+
+### 验证识别
+
+```
+ApexSenseBridge.exe list
+ApexSenseBridge.exe identify
+```
+
+预期输出：
+
+```
+Verified: Apex 4 (Apex 3 k1, DeviceType 24, firmware 0x...)
+Connection: wired (raw 1)     # USB
+Connection: dongle (raw 0)    # 2.4G 接收器
+```
+
+托盘程序界面中手柄会显示为八爪鱼4 的样式（引擎自报
+`Apex 4 (Apex 3 k1, ...)` 以兼容未改动的原版托盘）。
 
 ### 命令行启动桥接
 

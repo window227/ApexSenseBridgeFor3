@@ -50,28 +50,29 @@ triggers and full bridge startup):
 3. **Connect the controller** in **DInput mode** — USB cable or 2.4 GHz
    dongle. If the dongle was previously paired in another mode, re-pair it
    after switching modes.
-4. **Verify recognition**:
-
-   ```
-   ApexSenseBridge.exe list
-   ApexSenseBridge.exe identify
-   ```
-
-   Expected output:
-
-   ```
-   Verified: Apex 4 (Apex 3 k1, DeviceType 24, firmware 0x...)
-   Connection: wired (raw 1)     # USB
-   Connection: dongle (raw 0)    # 2.4 GHz dongle
-   ```
-
-   The tray app will show the controller with the APEX 4 appearance (the
-   engine reports itself as `Apex 4 (Apex 3 k1, ...)` so the unmodified
-   upstream tray keeps working).
 
 That's it — use the tray app's forced bridge to start playing.
 
 ## 3. Other
+
+### Verifying recognition
+
+```
+ApexSenseBridge.exe list
+ApexSenseBridge.exe identify
+```
+
+Expected output:
+
+```
+Verified: Apex 4 (Apex 3 k1, DeviceType 24, firmware 0x...)
+Connection: wired (raw 1)     # USB
+Connection: dongle (raw 0)    # 2.4 GHz dongle
+```
+
+The tray app will show the controller with the APEX 4 appearance (the
+engine reports itself as `Apex 4 (Apex 3 k1, ...)` so the unmodified
+upstream tray keeps working).
 
 ### Starting the bridge from the command line
 
