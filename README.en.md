@@ -1,24 +1,24 @@
 [中文说明](README.md)
 
-# ApexSenseBridgeFor3 — APEX 3 Community Fork
+# ApexSenseBridge — Da Miao Mod (APEX 3)
 
 ![Flydigi APEX 3 connected over the 2.4 GHz dongle, with the tray app showing "bridge ready"](assets/apex3-bridge-demo.jpg)
 
 ## 1. About
 
-ApexSenseBridgeFor3 brings native PlayStation 5 DualSense input and feedback
-to the **Flydigi APEX 3 (k1)** on Windows: the APEX 3 is bridged into a
-virtual DualSense, with adaptive triggers, rumble and trigger force feedback
+ApexSenseBridge Da Miao Mod brings native PlayStation 5 DualSense input and
+feedback to the **Flydigi APEX 3 (k1)** on Windows: the APEX 3 is bridged into
+a virtual DualSense, with adaptive triggers, rumble and trigger force feedback
 fully working.
 
-This is a community fork of
-[ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge),
-based on upstream v1.1.0 (`e9cf1c0`). All credit for the engine and the
-original Flydigi protocol work goes to **ReynArts** and the upstream
-contributors; this repository only adds APEX 3 support and is not maintained
-by the upstream author.
+This is a third-party mod of
+[ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge)
+(repository name `ApexSenseBridgeFor3`), based on upstream v1.1.0
+(`e9cf1c0`). All credit for the engine and the original Flydigi protocol work
+goes to **ReynArts** and the upstream contributors; this repository only adds
+APEX 3 support and is not maintained by the upstream author.
 
-**What this fork adds over upstream:**
+**What this mod adds over upstream:**
 
 1. **Flydigi APEX 3 (k1, DeviceType 24) support** — the APEX 3 shares the
    classic V1 vendor protocol family with the APEX 4 (`04B4:2412` MI_02 /

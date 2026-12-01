@@ -1,18 +1,19 @@
 [English](README.en.md)
 
-# ApexSenseBridgeFor3 — 飞智八爪鱼3 社区增强版
+# ApexSenseBridge 大喵修改版 — 飞智八爪鱼3
 
 ![飞智八爪鱼3 通过 2.4G 接收器接入，托盘程序显示「桥接已就绪」](assets/apex3-bridge-demo.jpg)
 
 ## 一、软件简介
 
-ApexSenseBridgeFor3 在 Windows 上为**飞智八爪鱼3（k1）**提供原生 PS5 DualSense
-输入与反馈：八爪鱼3 的输入被桥接为虚拟 DualSense，自适应扳机、震动、扳机
-力反馈全部可用。
+ApexSenseBridge 大喵修改版在 Windows 上为**飞智八爪鱼3（k1）**提供原生 PS5
+DualSense 输入与反馈：八爪鱼3 的输入被桥接为虚拟 DualSense，自适应扳机、震动、
+扳机力反馈全部可用。
 
 本项目是 [ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge)
-的社区 fork，基于上游 v1.1.0（`e9cf1c0`）。引擎与原飞智协议工作全部归功于
-**ReynArts** 及上游贡献者，本仓库仅新增八爪鱼3 支持，非上游作者维护。
+的第三方修改版（仓库名 `ApexSenseBridgeFor3`），基于上游 v1.1.0（`e9cf1c0`）。
+引擎与原飞智协议工作全部归功于**ReynArts** 及上游贡献者，本仓库仅新增八爪鱼3
+支持，非上游作者维护。
 
 **相对上游新增的内容：**
 
