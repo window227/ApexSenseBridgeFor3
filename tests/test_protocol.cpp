@@ -2,6 +2,7 @@
 #undef NDEBUG
 #endif
 
+#include "core/OutputReportFit.h"
 #include "flydigi/Apex4Input.h"
 #include "flydigi/Apex4Protocol.h"
 #include "flydigi/Apex5Input.h"
@@ -712,6 +713,31 @@ int main() {
     assert(staticPayload[20] == 255);
     assert(staticPayload[21] == 128);
     assert(staticPayload[22] == 64);
+
+    // The APEX 3 2.4 GHz receiver only exposes a 12-byte vendor output report.
+    // Every Apex 4 force-trigger report carries its payload in the first 11
+    // bytes, so the zero-padded tail must be dropped instead of failing.
+    const auto normalTrigger = buildApex4Normal(TriggerSide::Left);
+    assert(normalTrigger.size() == kApex4ForceTriggerReportSize);
+    const auto fitted = fitOutputReport(normalTrigger, 12);
+    assert(fitted.size() == 12);
+    for (std::size_t i = 0; i < fitted.size(); ++i) {
+        assert(fitted[i] == normalTrigger[i]);
+    }
+
+    // A report that already fits is handed back untouched.
+    const auto wide = fitOutputReport(normalTrigger, 32);
+    assert(wide.size() == normalTrigger.size());
+
+    // A non-zero byte beyond the interface limit must never be dropped.
+    auto lossy = normalTrigger;
+    lossy[kApex4ForceTriggerReportSize - 1] = 0x5A;
+    const auto refused = fitOutputReport(lossy, 12);
+    assert(refused.size() == kApex4ForceTriggerReportSize);
+
+    // A declared width of zero means "no output report" - leave the call site
+    // to report the failure.
+    assert(fitOutputReport(normalTrigger, 0).size() == normalTrigger.size());
 
     std::cout << "Protocol tests passed\n";
     return 0;

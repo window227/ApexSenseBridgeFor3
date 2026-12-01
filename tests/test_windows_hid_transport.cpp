@@ -104,7 +104,19 @@ int main() {
     assert(transferred == received.size());
     assert((received == std::array<std::uint8_t, 8>{0x03, 0x5A, 0, 0, 0, 0, 0, 0}));
 
-    const std::array<std::uint8_t, 9> oversized{};
+    // Zero padding beyond the interface width is dropped instead of rejected:
+    // the APEX 3 receiver declares a 12-byte output report but the force-trigger
+    // payload always fits in it once the padding tail is trimmed.
+    const std::array<std::uint8_t, 9> padded{0x03, 0x5A};
+    error.clear();
+    assert(transport->writeOutputReport(padded, error));
+    assert(ReadFile(server, received.data(), static_cast<DWORD>(received.size()), &transferred, nullptr));
+    assert(transferred == received.size());
+    assert((received == std::array<std::uint8_t, 8>{0x03, 0x5A, 0, 0, 0, 0, 0, 0}));
+
+    // A non-zero byte that does not fit must still be refused.
+    std::array<std::uint8_t, 9> oversized{};
+    oversized[8] = 0x7F;
     assert(!transport->writeOutputReport(oversized, error));
     assert(error.find("output report length") != std::string::npos);
 

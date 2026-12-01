@@ -2,6 +2,7 @@
 
 #include "platform/HidTransport.h"
 #include "platform/windows/WindowsOverlappedIo.h"
+#include "core/OutputReportFit.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -260,9 +261,14 @@ public:
             error = "This HID interface declares no output report";
             return false;
         }
+        // Apex 3/4 reports are fixed-size arrays with a zero-padded tail, so a
+        // narrower vendor interface (the APEX 3 receiver declares 12 bytes) can
+        // still carry the payload once the padding is dropped.
+        const auto protocolSize = report.size();
+        report = fitOutputReport(report, info_.outputReportLength);
         if (report.size() > info_.outputReportLength) {
             std::ostringstream oss;
-            oss << "Protocol report is " << report.size()
+            oss << "Protocol report is " << protocolSize
                 << " bytes, but HID output report length is only " << info_.outputReportLength;
             error = oss.str();
             return false;
