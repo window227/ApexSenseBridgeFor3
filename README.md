@@ -2,68 +2,69 @@
 
 # ApexSenseBridgeFor3 — 飞智八爪鱼3 社区增强版
 
-在 Windows 上为**飞智八爪鱼3（k1）**提供原生 PS5 DualSense 输入与反馈，
-基于 [ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge) 构建。
+## 一、软件简介
 
-> **社区 fork** — 上游基线：`e9cf1c0`（v1.1.0）。
-> 引擎、托盘程序及原飞智协议工作全部归功于 **ReynArts** 及上游贡献者，
-> 本仓库仅新增八爪鱼3 支持，非上游作者维护。
-> 完整的上游文档（安装、托盘设置、全部手柄型号、故障排查）见
-> [上游仓库](https://github.com/ReynArts/ApexSenseBridge)。
+ApexSenseBridgeFor3 在 Windows 上为**飞智八爪鱼3（k1）**提供原生 PS5 DualSense
+输入与反馈：八爪鱼3 的输入被桥接为虚拟 DualSense，自适应扳机、震动、扳机
+力反馈全部可用。
 
-## 本 fork 新增的内容
+本项目是 [ReynArts/ApexSenseBridge](https://github.com/ReynArts/ApexSenseBridge)
+的社区 fork，基于上游 v1.1.0（`e9cf1c0`）。引擎与原飞智协议工作全部归功于
+**ReynArts** 及上游贡献者，本仓库仅新增八爪鱼3 支持，非上游作者维护。
 
-1. **飞智八爪鱼3（k1，DeviceType 24）支持** — 八爪鱼3 与八爪鱼4 同属
-   classic V1 厂商协议族：同样的 `04B4:2412` MI_02 厂商接口
-   （usage page `0xFFA0`），身份查询命令 `0xEC`，状态报告 `0x04`。
-   输入解码、自适应扳机、震动与校准直接复用八爪鱼4 的代码路径。
-2. **身份缓存** — 八爪鱼3 的接收器只在刚枚举时回答一次 `0xEC` 身份查询，
-   之后只持续发送 `0x04` 状态报告。首次验证成功的身份会缓存到
-   `%LOCALAPPDATA%\ApexSenseBridge\apex-identity-cache.txt`（10 分钟有效，
-   按 VID/PID/接口/产品/序列号指纹匹配），设备沉默后桥接启动会自动复用缓存。
-3. **窄接口零填充裁剪** — 协议报告中超出接口输出宽度的部分若全为零填充，
-   则裁剪到接口宽度后发送，而不是直接拒绝。这使八爪鱼3 接收器 12 字节的
-   厂商输出通道可以承载 15 字节的扳机命令。若超出部分含真实数据，
-   仍会明确报错，绝不静默丢数据。
+**相对上游新增的内容：**
 
-两种连接方式均已真机验证（含自适应扳机与完整桥接启动）：
+1. **八爪鱼3（k1，DeviceType 24）支持** — 八爪鱼3 与八爪鱼4 同属 classic V1
+   厂商协议族（`04B4:2412` MI_02 / `0xFFA0`），复用八爪鱼4 的输入解码、
+   扳机、震动与校准代码路径。
+2. **身份缓存** — 八爪鱼3 接收器只回答一次 `0xEC` 身份查询；首次验证结果
+   缓存到本地（10 分钟、指纹匹配），设备静默后桥接启动自动复用。
+3. **窄接口零填充裁剪** — 使八爪鱼3 接收器 12 字节的厂商输出通道可以承载
+   15 字节的扳机命令（超出部分全为零填充才裁剪，含真实数据仍明确报错）。
+
+以下两种连接方式均已真机验证（含自适应扳机与完整桥接）：
 
 | 连接方式 | 识别 | 输入 | 自适应扳机 | 震动 | 虚拟 DualSense |
 |---|---|---|---|---|---|
-| USB 有线（DInput） | ✅ | ✅ | ✅（output 32 字节） | ✅ | ✅ |
+| USB 有线（DInput） | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 2.4G 接收器（DInput） | ✅（身份缓存） | ✅ | ✅（零填充裁剪） | ✅ | ✅ |
 
-手柄请使用 **D 模式（DInput）**。如果接收器之前以其他模式配对过，
-切换模式后需要重新配对。
+## 二、安装说明
 
-## 使用方式
-
-### 安装
-
-1. 先安装上游发行版（驱动、ViGEmBus、VIIPER、HidHide、托盘程序）：
+1. **安装上游发行版**（驱动、ViGEmBus、VIIPER、HidHide、托盘程序）：
    <https://github.com/ReynArts/ApexSenseBridge/releases>
-2. 用本 fork 构建的引擎替换其可执行文件（见下方 Release 附件，或自行编译）。
-   原版 `ApexSenseBridgeTray.exe` 只认 Apex 4/5/6，因此引擎会自报为
-   `Apex 4 (Apex 3 k1, ...)`，让未改动的托盘程序照常工作。
-3. 以 DInput 模式连接手柄（USB 线或 2.4G 接收器）。
+2. **替换引擎**：从本仓库 [Release](https://github.com/window227/ApexSenseBridgeFor3/releases)
+   下载 `ApexSenseBridge.exe`（自包含，无需额外 DLL），复制到上游安装目录
+   覆盖同名文件。
+3. **连接手柄**：使用 **D 模式（DInput）**，USB 线或 2.4G 接收器均可。
+   接收器若曾以其他模式配对，切换模式后需重新配对。
+4. **验证识别**：
 
-### 验证识别
+   ```
+   ApexSenseBridge.exe list
+   ApexSenseBridge.exe identify
+   ```
+
+   预期输出：
+
+   ```
+   Verified: Apex 4 (Apex 3 k1, DeviceType 24, firmware 0x...)
+   Connection: wired (raw 1)     # USB
+   Connection: dongle (raw 0)    # 2.4G 接收器
+   ```
+
+   托盘程序界面中手柄会显示为八爪鱼4 的样式（引擎自报
+   `Apex 4 (Apex 3 k1, ...)` 以兼容未改动的原版托盘）。
+
+安装完成，直接用托盘程序的强制桥接进入游戏即可。
+
+## 三、其它
+
+### 命令行启动桥接
 
 ```
-ApexSenseBridge.exe list
-ApexSenseBridge.exe identify
+ApexSenseBridge.exe bridge-triggers 0
 ```
-
-预期输出：
-
-```
-Verified: Apex 4 (Apex 3 k1, DeviceType 24, firmware 0x...)
-Connection: wired (raw 1)     # USB
-Connection: dongle (raw 0)    # 2.4G 接收器
-```
-
-如果手柄已被识别过一次、设备已进入静默状态（全是 `0x04` 状态报告、
-无 `0xEC` 回复），`identify` 会自动复用缓存的身份。
 
 ### 测试自适应扳机（接收器下同样可用）
 
@@ -73,23 +74,23 @@ ApexSenseBridge.exe test-trigger --side both --mode sniper --level 3 --seconds 5
 ApexSenseBridge.exe test-trigger --side both --mode normal --seconds 1   :: 复位
 ```
 
-参数：`--side lt|rt|both`（左/右/双扳机）、
-`--mode resistance|sniper|recoil|bow|normal`、`--level 1-4`（力度档位）、
-`--seconds 0-60`，另有 `--start`/`--force 0-255` 可精确指定起阻点与力度。
-测试前请先关闭托盘程序和正在运行的桥接，否则两个写入方会互相覆盖。
+参数：`--side lt|rt|both`、`--mode resistance|sniper|recoil|bow|normal`、
+`--level 1-4`、`--seconds 0-60`，另有 `--start`/`--force 0-255` 精确控制。
+测试前先关闭托盘程序和正在运行的桥接，否则两个写入方会互相覆盖。
 
-### 启动桥接
+### 常见问题
 
-使用托盘程序的强制桥接，或在命令行：
+- **识别报 "No valid command 0xEC"**：正常情况下身份缓存会自动兜底；若
+  缓存过期（10 分钟），重新拔插接收器或开关手柄即可。
+- **识别异常**：可删除 `%LOCALAPPDATA%\ApexSenseBridge\apex-identity-cache.txt`
+  排除缓存干扰。
+- 完整的上游文档（托盘设置、故障排查等）见
+  [上游仓库](https://github.com/ReynArts/ApexSenseBridge)。
 
-```
-ApexSenseBridge.exe bridge-triggers 0
-```
+### 从源码构建
 
-## 从源码构建
-
-需要 CMake ≥ 3.20 以及 MSVC 或 MinGW-w64（GCC/Clang）。MinGW 构建额外
-传入 `-fno-strict-aliasing`（Core Audio COM 代码依赖此项）。
+需要 CMake ≥ 3.20 以及 MSVC 或 MinGW-w64。MinGW 构建会自动静态链接运行库
+（`-static`），产物自包含。
 
 ```
 cmake -S . -B build
@@ -97,9 +98,8 @@ cmake --build build
 ctest --test-dir build
 ```
 
-## 许可证
+### 许可证
 
-以 **GPL-3.0-or-later** 分发（见 [LICENSE](LICENSE)）；链接的 VIIPER
-运行时为 GPL-3.0。上游 README 曾写为 MIT，但以 LICENSE 文件与第三方
-组件的实际许可证为准。VIIPER、usbip-win2、HidHide 的补丁组件见
+以 **GPL-3.0-or-later** 分发（见 [LICENSE](LICENSE)）；链接的 VIIPER 运行时
+为 GPL-3.0。VIIPER、usbip-win2、HidHide 的补丁组件见
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
