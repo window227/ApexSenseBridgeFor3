@@ -1,12 +1,12 @@
 [中文说明](README.md)
 
-# ApexSenseBridge — Da Miao Mod (APEX 3)
+# ApexSenseBridge — Damao Mod
 
 ![Flydigi APEX 3 connected over the 2.4 GHz dongle, with the tray app showing "bridge ready"](assets/apex3-bridge-demo.jpg)
 
 ## 1. About
 
-ApexSenseBridge Da Miao Mod brings native PlayStation 5 DualSense input and
+ApexSenseBridge Damao Mod brings native PlayStation 5 DualSense input and
 feedback to the **Flydigi APEX 3 (k1)** on Windows: the APEX 3 is bridged into
 a virtual DualSense, with adaptive triggers, rumble and trigger force feedback
 fully working.

@@ -1,6 +1,6 @@
 [English](README.en.md)
 
-# ApexSenseBridge 大喵修改版 — 飞智八爪鱼3
+# ApexSenseBridge 大喵修改版
 
 ![飞智八爪鱼3 通过 2.4G 接收器接入，托盘程序显示「桥接已就绪」](assets/apex3-bridge-demo.jpg)
 
